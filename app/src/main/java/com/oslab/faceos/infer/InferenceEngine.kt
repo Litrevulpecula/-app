@@ -159,7 +159,7 @@ class InferenceEngine(context: Context, initialVariant: String = VARIANT_FP32) {
     private val pendingRegistration = AtomicReference<RegistrationSnapshot?>(null)
     private val registrationTtlMs = 120_000L
 
-    // ---- 活体连续帧平滑：5 帧窗口、多数投票 + 平均分，减少界面抖动 ----
+    // ---- 活体连续帧平滑：7 帧滑动窗口，中位数分数 + 多数投票，减少界面抖动 ----
     private val liveLock = Any()
     private val liveScores = ArrayDeque<Float>()
     private val liveFlags = ArrayDeque<Boolean>()
