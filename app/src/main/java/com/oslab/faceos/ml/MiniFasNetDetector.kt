@@ -43,11 +43,11 @@ class MiniFasNetDetector(
     init {
         val t0 = System.currentTimeMillis()
         val bytes = context.assets.open(assetName).use { it.readBytes() }
-        val opts = OrtSession.SessionOptions().apply {
-            setIntraOpNumThreads(intraOpThreads)
-            setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+        session = OrtSession.SessionOptions().use { opts ->
+            opts.setIntraOpNumThreads(intraOpThreads)
+            opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+            env.createSession(bytes, opts)
         }
-        session = env.createSession(bytes, opts)
         inputName = session.inputNames.first()
         outputName = session.outputNames.first()
         modelLoadTimeMs = System.currentTimeMillis() - t0
