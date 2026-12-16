@@ -55,22 +55,28 @@ class MiniFasNetDetector(
 
     fun detect(src: Bitmap, det: FaceDetection): LivenessResult? {
         val crop = FaceAligner.cropSquare(src, det, Config.LIVENESS_CROP_MARGIN) ?: return null
-        val debug = (++debugCount % 15 == 0)
-        if (debug) {
-            Log.i(
-                "MiniFAS",
-                "src=${src.width}x${src.height} det=(${det.x1.toInt()},${det.y1.toInt()})-(${det.x2.toInt()},${det.y2.toInt()})" +
-                    " crop=${crop.width}x${crop.height}"
-            )
+        val pixels = try {
+            val debug = (++debugCount % 15 == 0)
+            if (debug) {
+                Log.i(
+                    "MiniFAS",
+                    "src=${src.width}x${src.height} det=(${det.x1.toInt()},${det.y1.toInt()})-(${det.x2.toInt()},${det.y2.toInt()})" +
+                        " crop=${crop.width}x${crop.height}"
+                )
+            }
+            val scaled = Bitmap.createScaledBitmap(crop, INPUT_SIZE, INPUT_SIZE, true)
+            try {
+                val output = IntArray(INPUT_SIZE * INPUT_SIZE)
+                scaled.getPixels(output, 0, INPUT_SIZE, 0, 0, INPUT_SIZE, INPUT_SIZE)
+                output
+            } finally {
+                if (scaled !== crop) scaled.recycle()
+            }
+        } finally {
+            crop.recycle()
         }
-        val scaled = Bitmap.createScaledBitmap(crop, INPUT_SIZE, INPUT_SIZE, true)
-        if (scaled !== crop) crop.recycle()
 
         val plane = INPUT_SIZE * INPUT_SIZE
-        val pixels = IntArray(plane)
-        scaled.getPixels(pixels, 0, INPUT_SIZE, 0, 0, INPUT_SIZE, INPUT_SIZE)
-        scaled.recycle()
-
         val input = FloatArray(3 * plane)
         for (i in 0 until plane) {
             val c = pixels[i]
