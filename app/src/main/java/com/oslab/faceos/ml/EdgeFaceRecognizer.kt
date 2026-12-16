@@ -71,8 +71,7 @@ class EdgeFaceRecognizer(
             FloatBuffer.wrap(input),
             longArrayOf(1, 3, INPUT_SIZE.toLong(), INPUT_SIZE.toLong())
         )
-        val result = session.run(mapOf(inputName to tensor))
-        tensor.close()
+        val result = tensor.use { session.run(mapOf(inputName to it)) }
         try {
             val out = result.get(outputName).orElse(null) as? OnnxTensor ?: return null
             val buf = out.floatBuffer

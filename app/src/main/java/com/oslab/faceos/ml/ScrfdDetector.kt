@@ -108,8 +108,7 @@ class ScrfdDetector(
         val inputTensor = OnnxTensor.createTensor(
             env, FloatBuffer.wrap(input), longArrayOf(1, 3, inputSize.toLong(), inputSize.toLong())
         )
-        val outputs: OrtSession.Result = session.run(mapOf(inputName to inputTensor))
-        inputTensor.close()
+        val outputs: OrtSession.Result = inputTensor.use { session.run(mapOf(inputName to it)) }
 
         // ---------- 3. 按输出形状归类：scores[N,1] / bbox[N,4] / kps[N,10] ----------
         val scores = HashMap<Int, FloatArray>()
