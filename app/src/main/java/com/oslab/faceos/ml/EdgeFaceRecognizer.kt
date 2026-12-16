@@ -38,13 +38,21 @@ class EdgeFaceRecognizer(
     init {
         val t0 = System.currentTimeMillis()
         val bytes = context.assets.open(assetName).use { it.readBytes() }
-        session = OrtSession.SessionOptions().use { opts ->
+        val loadedSession = OrtSession.SessionOptions().use { opts ->
             opts.setIntraOpNumThreads(intraOpThreads)
             opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
             env.createSession(bytes, opts)
         }
-        inputName = session.inputNames.first()
-        outputName = session.outputNames.first()
+        try {
+            val loadedInputName = loadedSession.inputNames.first()
+            val loadedOutputName = loadedSession.outputNames.first()
+            session = loadedSession
+            inputName = loadedInputName
+            outputName = loadedOutputName
+        } catch (t: Throwable) {
+            runCatching { loadedSession.close() }
+            throw t
+        }
         modelLoadTimeMs = System.currentTimeMillis() - t0
     }
 

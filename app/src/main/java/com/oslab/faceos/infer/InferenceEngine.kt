@@ -399,10 +399,12 @@ class InferenceEngine(context: Context, initialVariant: String = VARIANT_FP32) {
             pendingRegistration.set(null)
             return false
         }
-        gallery.register(name, snap.embedding)
-        pendingRegistration.set(null)
-        Log.i("InferenceEngine", "register ok: name=$name snapshotSeq=${snap.seq} age=${age}ms")
-        return true
+        val registered = gallery.register(name, snap.embedding)
+        if (registered) {
+            pendingRegistration.set(null)
+            Log.i("InferenceEngine", "register ok: name=$name snapshotSeq=${snap.seq} age=${age}ms")
+        }
+        return registered
     }
 
     /** 用户取消注册对话框时调用，避免旧快照被后续请求误用 */
@@ -413,8 +415,7 @@ class InferenceEngine(context: Context, initialVariant: String = VARIANT_FP32) {
     /** 删除单个模板（PDF 要求“模板删除”，不再只有“全部清空”） */
     fun remove(name: String): Boolean {
         if (name.isBlank()) return false
-        gallery.remove(name)
-        return true
+        return gallery.remove(name)
     }
 
     fun clearGallery(): Boolean {

@@ -54,13 +54,21 @@ class ScrfdDetector(
     init {
         val t0 = System.currentTimeMillis()
         val bytes = context.assets.open(assetName).use { it.readBytes() }
-        session = OrtSession.SessionOptions().use { opts ->
+        val loadedSession = OrtSession.SessionOptions().use { opts ->
             opts.setIntraOpNumThreads(intraOpThreads)
             opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
             env.createSession(bytes, opts)
         }
-        inputName = session.inputNames.first()
-        outputNames = session.outputNames.toList()
+        try {
+            val loadedInputName = loadedSession.inputNames.first()
+            val loadedOutputNames = loadedSession.outputNames.toList()
+            session = loadedSession
+            inputName = loadedInputName
+            outputNames = loadedOutputNames
+        } catch (t: Throwable) {
+            runCatching { loadedSession.close() }
+            throw t
+        }
         modelLoadTimeMs = System.currentTimeMillis() - t0
     }
 
